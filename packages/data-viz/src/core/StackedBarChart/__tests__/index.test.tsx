@@ -870,6 +870,18 @@ describe("<StackedBarChart />", () => {
       expect(getMenuPosition()).toEqual(openPosition);
     });
 
+    it("does not lock page scroll while the remaining menu is open", () => {
+      render(
+        <StackedBarChart data={manyItems} mode="cumulative" maxItems={3} />
+      );
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Remaining/ }));
+
+      expect(screen.getByText("Delta")).toBeInTheDocument();
+      expect(document.body.style.overflow).toBe("");
+      expect(document.body.style.paddingRight).toBe("");
+    });
+
     it("renders every item individually when maxItems is not exceeded", () => {
       render(
         <StackedBarChart data={manyItems} mode="cumulative" maxItems={5} />

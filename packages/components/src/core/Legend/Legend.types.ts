@@ -76,6 +76,9 @@ export interface LegendProps extends HTMLAttributes<HTMLDivElement> {
    * displaying "remaining" items that are not rendered in main legend.
    *
    * Empty means no popover is created.
+   *
+   * The menu does not lock page scroll: the page can still scroll while it is
+   * open, and the menu stays with the last item as the window scrolls.
    */
   lastItemMenuItems?: LegendItemData[];
 }

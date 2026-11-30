@@ -394,6 +394,16 @@ describe("<Legend />", () => {
       expect(otherEntry).toHaveAttribute(ARIA_PRESSED, ARIA_PRESSED_TRUE);
     });
 
+    it("does not lock page scroll while the menu is open", () => {
+      render(<Legend items={itemsWithOther} lastItemMenuItems={menuItems} />);
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Other/ }));
+
+      expect(screen.getByText("Hidden 1")).toBeInTheDocument();
+      expect(document.body.style.overflow).toBe("");
+      expect(document.body.style.paddingRight).toBe("");
+    });
+
     describe("when the data changes while it is open", () => {
       /**
        * jsdom measures every element as an empty box at 0,0. A browser does

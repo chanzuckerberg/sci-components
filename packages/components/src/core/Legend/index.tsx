@@ -173,6 +173,10 @@ const Legend = (props: LegendProps): JSX.Element => {
           open={isMenuOpen}
           anchorEl={getMenuAnchor}
           onClose={() => setIsMenuOpen(false)}
+          // MUI's scroll lock puts overflow: hidden on <body>. On a page whose
+          // root sets an overflow, that breaks sticky elements, and the page
+          // still scrolls while the menu stays where it opened.
+          disableScrollLock
         >
           <Legend
             items={lastItemMenuItems}
