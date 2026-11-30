@@ -1,0 +1,13 @@
+import{i as e,s as t}from"./preload-helper-BdFrVu1K.js";import{t as n}from"./react-9SMi-QmY.js";import{t as r}from"./jsx-runtime-f3rHp9ZU.js";import{Er as i,Gt as a,Na as o,_n as s,io as c,ki as l,ro as u,t as d,vr as f}from"./iframe-aUWOY_gM.js";import{X as p,n as m}from"./index.es-yVsw2E0O.js";import{c as h,o as g,r as _}from"./utils-D15FvD48.js";import{n as v,t as y}from"./Button-CNsnPO40.js";import{n as b,r as x,t as S}from"./warnings-B9GVZ91K.js";import{n as C,t as w}from"./InputSearch-8FmvAy9g.js";import{n as T,t as E}from"./MenuItem-DeeJfrUe.js";var D,O,k,A,j,M=e((()=>{c(),s(),C(),T(),d(),D=u(E,{target:`ezmiyu43`})({name:`1d3w5wq`,styles:`width:100%`}),O=[`search`,`InputBaseProps`,`keepSearchOnSelect`],k=u(l,{shouldForwardProp:e=>!O.includes(e),target:`ezmiyu42`})(({search:e})=>!e&&`height: 0; margin: 0 !important;`,` width:100%;`),A=u(`div`,{shouldForwardProp:e=>!O.includes(e),target:`ezmiyu41`})(e=>{let{search:t}=e;return t?`
+      margin: ${a(e)?.s}px;
+    `:`
+        border: 0;
+        padding: 0;
+
+        white-space: nowrap;
+
+        clip-path: inset(100%);
+        clip: rect(0 0 0 0);
+        overflow: hidden;
+        margin: 0;
+      `},`;`),j=u(w,{shouldForwardProp:e=>!O.includes(e),target:`ezmiyu40`})(`&&{margin:0;caret-color:`,({search:e})=>e?`auto`:`transparent`,`;.`,o.root,`{width:100%;padding:0;padding-right:14px!important;}}`)})),N,P,F,I=e((()=>{s(),m(),N=t(n()),g(),b(),v(),M(),P=t(r()),F=e=>{let{keepSearchOnSelect:t=!0,multiple:n=!1,getOptionLabel:r=v,renderValue:a=b,renderOption:o=C,disableCloseOnSelect:s=n,noOptionsText:c=`No options`,search:l=!1,InputBaseProps:u={},onInputChange:d=h}=e,[m,g]=(0,N.useState)(``);return x(S.MenuSelectDeprecated),(0,P.jsx)(k,{clearOnBlur:!1,open:!0,disableCloseOnSelect:s,disablePortal:!0,renderValue:a,noOptionsText:c,renderOption:o,slots:{listbox:f},getOptionLabel:r,inputValue:m,renderInput:e=>(0,P.jsx)(A,{search:l,children:(0,P.jsx)(j,{id:`location-search`,label:`Search for a location`,placeholder:`Search`,ref:e.slotProps.input.ref,search:l,autoFocus:!0,onKeyDown:e=>{e.key===`Backspace`&&e.stopPropagation()},slotProps:{htmlInput:e.slotProps.htmlInput,input:{inputMode:l?`text`:`none`,...e.slotProps.input.ref,endAdornment:(0,P.jsx)(i,{position:`end`,children:(0,P.jsx)(y,{size:`large`,sdsType:`secondary`,sdsStyle:`minimal`,backgroundOnHover:!1,children:(0,P.jsx)(p,{..._,size:16})})})}},...u})}),...e,onInputChange:(e,n,r)=>{e&&e.type===`blur`?g(``):(r!==`reset`||r===`reset`&&!t)&&g(n),d&&d(e,n,r)}});function v(e){return typeof e==`object`&&`name`in e?e.name:e.toString()}function b(){return null}function C(e,t,{selected:r}){return(0,P.jsx)(D,{component:`li`,isMultiSelect:n,selected:r,...e,children:t.name})}}}));export{I as n,F as t};

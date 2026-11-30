@@ -1,0 +1,6 @@
+import{i as e,s as t}from"./preload-helper-BdFrVu1K.js";import{t as n}from"./react-9SMi-QmY.js";import{t as r}from"./jsx-runtime-f3rHp9ZU.js";import{Ut as i,f as a,io as o,ro as s}from"./iframe-aUWOY_gM.js";import{St as c,n as l}from"./index.es-yVsw2E0O.js";import{t as u}from"./Button-CNsnPO40.js";import{t as d}from"./src-Dd6uQSsI.js";import{t as f}from"./Panel-BTSIRJYd.js";function p(){let[e,t]=(0,h.useState)(!0);return(0,m.jsx)(`div`,{className:`app`,children:(0,m.jsxs)(_,{children:[(0,m.jsx)(f,{open:e,sdsType:`basic`,width:g,children:`Filters, dataset pickers, and anything else that changes what the page shows.`}),(0,m.jsxs)(v,{shifted:e,children:[(0,m.jsx)(u,{onClick:()=>t(e=>!e),sdsStyle:`solid`,sdsType:`primary`,startIcon:(0,m.jsx)(c,{weight:`bold`}),children:e?`Hide filters`:`Show filters`}),(0,m.jsx)(`p`,{children:`The page's own content moves aside for a basic panel, so the two never overlap.`})]})]})})}var m,h,g,_,v;e((()=>{o(),m=t(r()),d(),l(),h=t(n()),g=280,_=s(`div`,{target:`e1e48cc51`})({name:`1e7g49u`,styles:`height:320px;overflow:clip;transform:translateZ(0)`}),v=s(`div`,{target:`e1e48cc50`})(a,` `,e=>`
+      color: ${i(e)?.base?.textPrimary};
+      margin-left: ${e.shifted?`${g}px`:`0`};
+      padding: 50px;
+      transition: margin-left 225ms ease-out;
+    `,`;`)}))();export{p as default};
