@@ -77,31 +77,14 @@ The bar is empty while the trace loads. Selection is immediate, the trace is a f
 
 The bar spans the chromosome, but pan and zoom do not. They stop at the loaded window plus `navigationMargin` times its span on each side, so the band can travel a little way out of the outline and no further. Crossing a megabase is a fetch, not a pan.
 
-`overview` is fixed at a thousand bins regardless of chromosome length, so human chr 1 and _E. coli_ cost the same bytes, and it is fetched once per accession rather than per window. A re-fetch that omits it means "unchanged, you already have it", which `caps.overview_available` distinguishes from "this deployment cannot draw one" — the component retains the last one it saw rather than dropping the minimap on the user's first zoom. Retention is keyed on accession and chromosome and dropped when either changes, since `chrom_length` is also the limit of navigation.
+`overview` is fixed at a thousand bins regardless of chromosome length, so human chr 1 and _E. coli_ cost the same bytes, and it is fetched once per accession rather than per window.
 
 > **Not yet interactive.** Dragging the minimap does nothing on purpose. Panning the plot is inverted the way dragging a map is, so the same gesture on a minimap would send the window the opposite way to the band under the pointer — worse than no response. Dragging the band, and clicking to jump, mean treating the minimap as its own control rather than part of the plot surface. At chromosome scale that is also the gesture most worth having, since it is the only way to cross a megabase in one movement.
 
 **Example: GenomeTrackWithMinimap**
 
 ```tsx
-// The minimap: the whole chromosome as a bar, with the loaded window outlined
-// and the visible range banded inside it.
-//
-// Three ranges, and telling them apart is the point of the row. The bar is the
-// chromosome, with its pooled activation summary inside it. The outline is the
-// 289 bp this payload actually holds — a hair's width of 4.6 Mb. The filled
-// band is the viewport, which opens on a 60 bp slice of that.
-//
-// Zoom out and the band leaves the loaded window, so a shell can re-fetch a
-// wider one instead of the user hitting a wall. It stops at the window plus
-// `navigationMargin` times its span, though — unbounded, the loaded slice would
-// compress into a few pixels of empty plot. The coordinates with no data are
-// washed out and ruled at the boundary rather than drawn empty, and the header
-// names the loaded range alongside the visible one.
-//
-// The ticks beneath the bar are the chromosome's coordinates, not the
-// viewport's — the band needs something fixed to be positioned against, and the
-// header already states where you are.
+// The minimap shows the chromosome, the loaded window, and the visible range.
 
 import {
   AnnotationBlock,
@@ -118,22 +101,7 @@ const END = 45750;
 const SPAN = END - START + 1;
 const CHROM_LENGTH = 4641652;
 
-// A thousand bins across the chromosome, which is the shape the real endpoint
-// returns regardless of how long the chromosome is. Generated rather than
-// inlined for the obvious reason; a real payload carries the numbers.
 const OVERVIEW_BINS = 1000;
-const OVERVIEW_VALUES = Array.from({ length: OVERVIEW_BINS }, (_, index) => {
-  const position = index / OVERVIEW_BINS;
-  // A few dense regions over a quiet floor, including one on this window, so
-  // the band lands somewhere the eye has a reason to look.
-  const humps = [START / CHROM_LENGTH, 0.28, 0.42, 0.71, 0.88];
-  const signal = humps.reduce(
-    (total, center) => total + Math.exp(-(((position - center) / 0.015) ** 2)),
-    0
-  );
-
-  return Number(Math.min(signal, 1).toFixed(3));
-});
 
 const ANNOTATIONS: AnnotationBlock[] = [
   {
@@ -227,10 +195,6 @@ const DATA: GenomeTrackData = {
     labelled_clusters: 4,
     max_points: 2000,
     max_sequence_window: 30000,
-    // True alongside a non-null `overview` means "here it is". True alongside a
-    // null one would mean "unchanged, you already have it", which is what a
-    // window re-fetch sends — the component keeps the last one rather than
-    // dropping the minimap.
     overview_available: true,
     requested_top_n: 2,
   },
@@ -256,15 +220,7 @@ const DATA: GenomeTrackData = {
     organism_label: "E. coli K-12",
     start: START,
   },
-  // `chrom_length` here is what the minimap spans and what bounds navigation.
-  // Note it is not taken from `locus.genome_length`: for any organism with more
-  // than one chromosome those differ, and using the genome length would draw
-  // the window in the wrong place on a bar of the wrong size.
   overview: {
-    bands: [
-      { end: 23208, kind: "origin", label: "oriC", start: 1 },
-      { end: 2459875, kind: "terminus", label: "ter", start: 2367243 },
-    ],
     bins: {
       end: CHROM_LENGTH,
       n_bins: OVERVIEW_BINS,
@@ -273,7 +229,6 @@ const DATA: GenomeTrackData = {
     },
     chrom: "NC_000913.3",
     chrom_length: CHROM_LENGTH,
-    values: OVERVIEW_VALUES,
   },
   pinned: [],
   sae: {
@@ -329,13 +284,7 @@ Feature names sit inside their own rows rather than on the section's header line
 **Example: DefaultGenomeTrack**
 
 ```tsx
-// One window of a genome, drawn as three stacked rows over a shared bp axis:
-// reference annotations, predicted segments, and the activation trace.
-//
-// The payload below is written out by hand so the example stands alone. A real
-// one comes from a tool call and keeps the server's `snake_case` keys, which is
-// why the data shape reads differently from the props around it.
-//
+// Annotations, segments, and an activation trace over a shared bp axis.
 // Drag to pan, scroll to zoom, hover a block for its tooltip.
 
 import {
@@ -346,14 +295,12 @@ import {
   SegmentBlock,
 } from "@czi-sds/data-viz";
 
-// A 289 bp window on the E. coli K-12 chromosome. Every coordinate in the
-// payload is 1-based and inclusive, the way a GFF writes them.
+// Coordinates are 1-based and inclusive.
 const START = 45462;
 const END = 45750;
 const SPAN = END - START + 1;
 
-// Reference genes. These deliberately do not tile the window: annotation
-// coverage is patchy, and the gaps between blocks are intergenic space.
+// Annotations may leave gaps between blocks.
 const ANNOTATIONS: AnnotationBlock[] = [
   {
     end: 45551,
@@ -387,9 +334,7 @@ const ANNOTATIONS: AnnotationBlock[] = [
   },
 ];
 
-// Segments from the segmentation pipeline. Unlike annotations these tile the
-// window exhaustively — they abut, never overlap, and leave no gaps. Strand is
-// always "." because the signal they come from is unstranded.
+// Segments tile the window with no gaps or overlaps. Strand is always ".".
 const SEGMENTS: SegmentBlock[] = [
   {
     category: "+CDS",
@@ -436,9 +381,7 @@ const SEGMENTS: SegmentBlock[] = [
   },
 ];
 
-// One activation value per base, high inside the ranges the feature fires in
-// and near zero elsewhere. The server sends these already max-pooled onto
-// `bins`; the arithmetic here only stands in for that.
+// Stand-in activation values, one per base.
 function trace(homes: number[][]): number[] {
   return Array.from({ length: SPAN }, (_, index) => {
     const bp = START + index;
@@ -458,12 +401,11 @@ const VALUES = trace([
   [45677, 45750],
 ]);
 
-// Traces are listed highest-scoring first; the activation row draws the first.
+// The activation row draws the first trace.
 const FEATURES: FeatureTrace[] = [
   {
     feature_id: 13492,
-    // Fraction of the segment's bases where this feature is active. Defined
-    // against the segment, not the window, so it survives pan and zoom.
+    // Fraction of the segment's bases where this feature is active.
     pct_of_segment: 0.78,
     peak: Math.max(...VALUES),
     score: 4.21,
@@ -474,8 +416,7 @@ const FEATURES: FeatureTrace[] = [
 
 const DATA: GenomeTrackData = {
   annotations: ANNOTATIONS,
-  // `stride: 1` means unpooled: one value per base. A wider window comes back
-  // with a larger stride and correspondingly fewer values.
+  // `stride: 1` means one value per base.
   bins: { end: END, n_bins: SPAN, start: START, stride: 1 },
   caps: {
     available_features: 22,
@@ -487,8 +428,7 @@ const DATA: GenomeTrackData = {
     overview_available: false,
     requested_top_n: 1,
   },
-  // Keyed by `String(feature_id)`. Most features have no entry: the knowledge
-  // base describes roughly one in twenty.
+  // Keyed by `String(feature_id)`.
   feature_notes: {
     "13492": {
       cluster: 0,
@@ -538,12 +478,8 @@ Adding `"sequence"` to `tracks` puts the nucleotides above the annotation row. T
 **Example: GenomeTrackWithSequence**
 
 ```tsx
-// The sequence ruler, added by listing "sequence" first in `tracks`.
-//
-// Letters are only drawn once bases are about 7 px wide. Below that the row
-// falls back to a solid band rather than an unreadable smear, so this example
-// opens on a 61 bp slice of the payload's 289 bp window. Zoom out and the band
-// takes over; zoom back in and the letters return.
+// Letters are drawn once bases are about 7 px wide, so this example opens
+// zoomed in. Zoom out and the row becomes a solid band.
 
 import {
   AnnotationBlock,
@@ -559,9 +495,8 @@ const START = 45462;
 const END = 45750;
 const SPAN = END - START + 1;
 
-// Stand-in nucleotides. A real payload carries the window's actual sequence,
-// 5' to 3', with one character per base — and `null` instead once the window is
-// wider than `caps.max_sequence_window`, which is why the row can disappear.
+// Stand-in nucleotides, one per base. `sequence` is `null` for windows wider
+// than `caps.max_sequence_window`.
 const SEQUENCE = Array.from(
   { length: SPAN },
   (_, index) => "ACGT"[(index * 7 + (index % 5)) % 4]
@@ -679,8 +614,7 @@ const DATA: GenomeTrackData = {
 };
 
 function App() {
-  // Supplying `viewport` makes the range controlled: pan and zoom report
-  // through `onViewportChange` and change nothing until the prop comes back.
+  // Controlled viewport: pan and zoom report through `onViewportChange`.
   const [viewport, setViewport] = useState<GenomeViewport>({
     end: 45560,
     start: 45500,
@@ -706,16 +640,8 @@ Adding `"features"` to `tracks` draws one row per trace. Two of the four feature
 **Example: GenomeTrackWithFeatures**
 
 ```tsx
-// The features row: one labelled row per trace, each a bar per bin.
-//
-// Two of the four features below carry a description and two do not, which is
-// the coverage the knowledge base actually has. The undescribed rows fall back
-// to "Feature 13492" — the common case, not an edge case, and the reason the
-// row reserves the same space either way.
-//
-// Bar heights are normalized per trace, so every row uses its full height and a
-// weak feature stays legible. The cost is that heights cannot be compared
-// between rows; hover a bar for the absolute value.
+// One row per trace, one bar per bin. Bar heights are normalized per trace;
+// hover a bar for its absolute value.
 
 import {
   FeatureNote,
@@ -762,10 +688,7 @@ const SEGMENTS: SegmentBlock[] = [
   },
 ];
 
-/**
- * A feature that fires inside the ranges it favours and is silent elsewhere.
- * Real values arrive max-pooled from the server; this stands in for them.
- */
+/** A stand-in trace that is active inside `homes` and zero elsewhere. */
 function trace(
   featureId: number,
   score: number,
@@ -775,8 +698,7 @@ function trace(
     const bp = START + index;
     const firing = homes.some(([from, to]) => bp >= from && bp <= to);
 
-    // Silent bins are exactly zero, not a small number: the row draws no bar
-    // for a zero, and a floor would make silence look like faint signal.
+    // A zero draws no bar.
     return firing
       ? Number((0.35 + 0.6 * Math.abs(Math.sin(index / 6))).toFixed(3))
       : 0;
@@ -792,7 +714,7 @@ function trace(
   };
 }
 
-// Highest-scoring first. The track draws them in this order and never re-sorts.
+// The track draws traces in this order.
 const FEATURES: FeatureTrace[] = [
   trace(13492, 4.21, [
     [45462, 45540],
@@ -806,12 +728,7 @@ const FEATURES: FeatureTrace[] = [
   trace(4118, 1.62, [[45677, 45750]]),
 ];
 
-/**
- * Descriptions for two of the four. Keyed by `String(feature_id)`, and absent
- * for the rest — the endpoint that ranks a segment's features returns
- * `description: null` until the knowledge-base pipeline has run against that
- * checkpoint, so most rows look like the bare ones here.
- */
+/** Keyed by `String(feature_id)`. */
 const FEATURE_NOTES: Record<string, FeatureNote> = {
   "12305": {
     cluster: 1,
@@ -899,14 +816,9 @@ Selection is deliberately domain-free: clicking a block emits `{ kind: "block", 
 **Example: SelectableGenomeTrack**
 
 ```tsx
-// Selection is controlled, and domain-free: clicking a block emits
-// `{ kind: "block", id }` and nothing else. The id is one the caller already
-// holds — an annotation's `id` or a segment's namespaced `segment_id` — so the
-// track never has to know what a selection means. Resolving it back to a
-// record, and deciding what to show, is the shell's job.
-//
-// Clicking the selected block again, or clicking empty space, emits `null`,
-// which is what lets a detail panel be closed from the plot.
+// Clicking a block emits `{ kind: "block", id }`, where `id` is the
+// annotation's `id` or the segment's `segment_id`. Clicking the selected block
+// again, or empty space, emits `null`.
 
 import {
   AnnotationBlock,
@@ -1074,9 +986,13 @@ function describe(selection: GenomeSelection | null): string {
 
   const segment = SEGMENTS.find((block) => block.id === selection.id);
   if (segment) {
-    return `${segment.category} ${segment.start}–${segment.end} · ${
-      segment.predicted_label ?? "Unlabelled"
-    } at ${Math.round(segment.predicted_support * 100)}% support`;
+    const label = segment.predicted_label ?? "Unlabelled";
+    const support =
+      segment.predicted_support === null
+        ? ""
+        : ` at ${Math.round(segment.predicted_support * 100)}% support`;
+
+    return `${segment.category} ${segment.start}–${segment.end} · ${label}${support}`;
   }
 
   return selection.id;
@@ -1094,8 +1010,7 @@ function App() {
       <GenomeTrack
         data={DATA}
         onSelectionChange={setSelection}
-        // A shell typically re-fetches from here, asking the tool for the new
-        // range. This one only records it, since the whole payload is local.
+        // Re-fetch data for the new range here if needed.
         onViewportChange={setViewport}
         selection={selection}
         viewport={viewport}
@@ -1123,14 +1038,8 @@ export default App;
 **Example: CompactGenomeTrack**
 
 ```tsx
-// The compact variant, as a comparison row would use it: two loci side by
-// side, each in its own card.
-//
-// Four props do the work. `density="compact"` tightens every row and drops the
-// captions and tick labels, `showRowLabels={false}` drops the section names,
-// `blockRowHeight` shrinks the blocks, and `disableNavigation` keeps a card
-// from swallowing the page's scroll. Selection and the keyboard controls still
-// work with navigation off — only wheel-zoom and drag-pan are turned off.
+// Compact tracks for two loci side by side. `disableNavigation` turns off
+// wheel-zoom and drag-pan so a card doesn't capture page scroll.
 
 import {
   AnnotationBlock,
@@ -1140,7 +1049,6 @@ import {
 } from "@czi-sds/data-viz";
 import { CSSProperties } from "react";
 
-/** Two windows built from the same shape, so the cards are comparable. */
 function buildWindow(options: {
   accession: string;
   gene: string;
@@ -1173,7 +1081,6 @@ function buildWindow(options: {
     },
   ];
 
-  // Segments tile the window, as the pipeline emits them.
   const segments: SegmentBlock[] = [
     {
       category: "+CDS",
@@ -1298,8 +1205,6 @@ function App() {
             density="compact"
             disableNavigation
             showRowLabels={false}
-            // The payload carries an activation trace as well; which rows to
-            // draw is a display choice, so the cards leave it out.
             tracks={["annotations", "segments"]}
           />
         </div>
@@ -1318,15 +1223,8 @@ All three replace the plot and are reached through props, so the surrounding lay
 **Example: GenomeTrackStates**
 
 ```tsx
-// The three states that replace the plot entirely. Each is a prop rather than
-// something the caller renders instead of the track, so the surrounding layout
-// does not have to change as a window loads, fails, or is cleared.
-//
-// `loading` draws a skeleton shaped like the rows in `tracks`, so the layout
-// does not jump when the data lands. `error` takes a typed tool error: the code
-// chooses the headline and the server's message is shown underneath, so a
-// missing activation cache reads differently from a region nobody precomputed.
-// An unrecognised code falls back to the message alone.
+// Loading, error, and empty states. The error `code` picks the headline and
+// `message` is shown underneath.
 
 import { GenomeTrack } from "@czi-sds/data-viz";
 
@@ -1375,14 +1273,17 @@ export default App;
 
 Pan and zoom are clamped to the payload's window and to a floor of 20 bases, so the user cannot navigate to a range the payload has nothing to say about. Zooming past the floor holds the span and re-centres, which reads as a limit rather than as a bug.
 
-| Input              | Result                                                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Drag               | Pans against the drag, the way dragging a map does. A drag under 4 px counts as a click, so selecting a block is reliable.     |
-| Wheel              | Zooms about the pointer, keeping the base under the cursor fixed. The page does not scroll while the pointer is over the plot. |
-| Left / Right arrow | Pans by 15% of the visible window.                                                                                             |
-| Up arrow, `+`, `=` | Zooms in about the centre.                                                                                                     |
-| Down arrow, `-`    | Zooms out about the centre.                                                                                                    |
-| Home               | Returns to the payload's full window.                                                                                          |
+| Input              | Result                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drag               | Pans against the drag, the way dragging a map does. A drag under 4 px counts as a click, so selecting a block is reliable.                                                                        |
+| Wheel              | Zooms about the pointer, keeping the base under the cursor fixed. The page does not scroll while the pointer is over the plot.                                                                    |
+| Left / Right arrow | Pans by 15% of the visible window.                                                                                                                                                                |
+| Up arrow, `+`, `=` | Zooms in about the centre.                                                                                                                                                                        |
+| Down arrow, `-`    | Zooms out about the centre.                                                                                                                                                                       |
+| Home               | Returns to the payload's full window.                                                                                                                                                             |
+| `]`, `[`           | Moves to the next or previous item in view — each annotation and segment left to right, then each feature row at its highest bin — and shows it as the pointer would: outlined, with its tooltip. |
+| Enter, Space       | Selects that item through `onSelectionChange`, or clears it if it is already selected.                                                                                                            |
+| Escape             | Clears the selection.                                                                                                                                                                             |
 
 Any other key falls through without `preventDefault`, so the page's own shortcuts keep working while the plot has focus.
 
@@ -1392,7 +1293,7 @@ A canvas exposes nothing to assistive technology, so the track renders its conte
 
 The table describes the whole payload window rather than the current viewport. Panning is a visual affordance; a reader stepping through a table wants the region the tool returned, not whatever happens to be scrolled into view.
 
-The plot is a tab stop and takes focus on click, so the keyboard controls are available without a separate control to reach them, and strand is drawn as a block's shape as well as its color.
+The plot is a tab stop and takes focus on click, so the keyboard controls are available without a separate control to reach them. Everything a click selects can also be selected from the keyboard, with `[`, `]` and Enter. Strand is drawn as a block's shape as well as its color.
 
 ## Theming
 
