@@ -2,6 +2,7 @@
 import { generateSnapshots } from "@chanzuckerberg/story-utils";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { useState } from "react";
 import * as stories from "../__storybook__/index.stories";
 import StackedBarChart from "../index";
 
@@ -9,6 +10,23 @@ const { Test } = composeStories(stories);
 
 const STACKED_BAR_CHART_TEST_ID = "stacked-bar-chart";
 const BUTTON_ROLE = "button";
+
+/**
+ * jsdom measures every element as an empty box at 0,0. A browser does that
+ * only for an element that is no longer in the document.
+ */
+function mockBrowserLayout() {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+    function getBoundingClientRect(this: HTMLElement) {
+      return this.isConnected ? new DOMRect(200, 100, 80, 20) : new DOMRect();
+    }
+  );
+}
+
+function getMenuPosition() {
+  const paper = document.querySelector<HTMLElement>(".MuiPopover-paper");
+  return { top: paper?.style.top, left: paper?.style.left };
+}
 
 const sampleData = [
   {
@@ -739,6 +757,10 @@ describe("<StackedBarChart />", () => {
       { name: "Epsilon", value: 4 },
     ];
 
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
     it("ignores maxItems in proportional mode", () => {
       render(<StackedBarChart data={manyItems} maxItems={3} />);
 
@@ -809,6 +831,43 @@ describe("<StackedBarChart />", () => {
       fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Delta/ }));
 
       expect(handleSelectionChange).toHaveBeenCalledWith([], []);
+    });
+
+    it("keeps the remaining menu anchored when a selection changes the hidden count", () => {
+      mockBrowserLayout();
+      const maxItems = 3;
+
+      const RefetchingChart = () => {
+        const [data, setData] = useState(manyItems);
+        const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+
+        return (
+          <StackedBarChart
+            data={data}
+            mode="cumulative"
+            maxItems={maxItems}
+            remainingLabel={`Other (${data.length - maxItems})`}
+            selectedIndices={selectedIndices}
+            onSelectionChange={(indices) => {
+              setSelectedIndices(indices);
+              setData(manyItems.slice(0, 4));
+            }}
+          />
+        );
+      };
+
+      render(<RefetchingChart />);
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Other \(2\)/ }));
+      const openPosition = getMenuPosition();
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Delta/ }));
+
+      // The open menu hides the rest of the page from assistive technology
+      expect(
+        screen.getByRole(BUTTON_ROLE, { name: /Other \(1\)/, hidden: true })
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(getMenuPosition()).toEqual(openPosition);
     });
 
     it("renders every item individually when maxItems is not exceeded", () => {

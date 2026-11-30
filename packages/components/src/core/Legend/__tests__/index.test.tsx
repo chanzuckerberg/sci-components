@@ -393,6 +393,79 @@ describe("<Legend />", () => {
       const otherEntry = screen.getByRole(BUTTON_ROLE, { name: /Other/ });
       expect(otherEntry).toHaveAttribute(ARIA_PRESSED, ARIA_PRESSED_TRUE);
     });
+
+    describe("when the data changes while it is open", () => {
+      /**
+       * jsdom measures every element as an empty box at 0,0. A browser does
+       * that only for an element that is no longer in the document.
+       */
+      function mockBrowserLayout() {
+        vi.spyOn(
+          HTMLElement.prototype,
+          "getBoundingClientRect"
+        ).mockImplementation(function getBoundingClientRect(this: HTMLElement) {
+          return this.isConnected
+            ? new DOMRect(200, 100, 80, 20)
+            : new DOMRect();
+        });
+      }
+
+      function getMenuPosition() {
+        const paper = document.querySelector<HTMLElement>(".MuiPopover-paper");
+        return { top: paper?.style.top, left: paper?.style.left };
+      }
+
+      beforeEach(() => {
+        mockBrowserLayout();
+      });
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it("stays anchored to the final item when its label changes", () => {
+        const { rerender } = render(
+          <Legend
+            items={[...sampleItems, { name: "Other (2)", value: 30 }]}
+            lastItemMenuItems={menuItems}
+          />
+        );
+
+        fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Other \(2\)/ }));
+        const openPosition = getMenuPosition();
+
+        rerender(
+          <Legend
+            items={[...sampleItems, { name: "Other (1)", value: 10 }]}
+            lastItemMenuItems={menuItems.slice(0, 1)}
+          />
+        );
+
+        expect(screen.getByText("Hidden 1")).toBeInTheDocument();
+        // The open menu hides the rest of the page from assistive technology
+        expect(
+          screen.getByRole(BUTTON_ROLE, { name: /Other \(1\)/, hidden: true })
+        ).toHaveAttribute("aria-expanded", "true");
+        expect(getMenuPosition()).toEqual(openPosition);
+      });
+
+      it("closes when its items go away and stays closed when they return", () => {
+        const { rerender } = render(
+          <Legend items={itemsWithOther} lastItemMenuItems={menuItems} />
+        );
+
+        fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Other/ }));
+        rerender(<Legend items={sampleItems} lastItemMenuItems={[]} />);
+        rerender(
+          <Legend items={itemsWithOther} lastItemMenuItems={menuItems} />
+        );
+
+        expect(screen.queryByText("Hidden 1")).not.toBeInTheDocument();
+        expect(
+          screen.getByRole(BUTTON_ROLE, { name: /Other/ })
+        ).toHaveAttribute("aria-expanded", "false");
+      });
+    });
   });
 
   it("calls both onItemClick and onSelectionChange when both are provided", () => {
