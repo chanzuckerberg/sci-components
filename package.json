@@ -130,7 +130,7 @@
     "lint": "lerna run lint",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,md}\"",
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,json,css,md}\"",
-    "build": "lerna run build --scope=@czi-sds/components && lerna run build --ignore=@czi-sds/components",
+    "build": "lerna run build --scope=@czi-sds/icons && lerna run build --scope=@czi-sds/components && lerna run build --ignore=@czi-sds/icons --ignore=@czi-sds/components",
     "ci": "yarn install",
     "version:ci": "HUSKY=0 lerna version --yes --conventional-commits",
     "publish:ci": "HUSKY=0 lerna publish from-package --yes",

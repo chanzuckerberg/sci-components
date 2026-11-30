@@ -14,7 +14,7 @@
         "type": "boolean"
       },
       "barHeight": {
-        "defaultValue": 16,
+        "defaultValue": 8,
         "description": "Height of the bar in pixels. Values below 1 are clamped to 1, so the bar\ncannot disappear.",
         "isRequired": false,
         "type": "number"
@@ -28,6 +28,12 @@
       "maxAmount": {
         "defaultValue": "sum of values",
         "description": "Cumulative mode only. The value the full bar represents. Any difference\nbetween it and the sum of the data is drawn as the Remaining segment.",
+        "isRequired": false,
+        "type": "number"
+      },
+      "maxItems": {
+        "defaultValue": "all items",
+        "description": "Cumulative mode only. How many items are drawn as their own segment. The\nrest fold into the Remaining segment, whose legend item opens a menu\nlisting them.",
         "isRequired": false,
         "type": "number"
       },

@@ -8,6 +8,9 @@ import del from "rollup-plugin-delete";
 import pkg from "./package.json" with { type: "json" };
 
 // External dependencies that should not be bundled into the output to reduce bundle size.
+// Everything else is bundled, `@czi-sds/icons` included, since it is not a
+// dependency of this package. It resolves to its built `dist`, which is why the
+// root `build` script builds it before this package.
 const external = (id) => {
   // Externalize the entire MUI scope. Peer deps only list the top-level MUI
   // packages, but their types transitively reference siblings like
@@ -33,10 +36,15 @@ const transform = { target: "es2015" };
 // rollup-plugin-css-only / rollup-plugin-bundle-scss behavior).
 const moduleTypes = { ".css": "empty", ".scss": "empty" };
 
-// Suppress "use client" directive warnings from MUI.
+// Suppress "use client" directive warnings from MUI, and fail the build on an
+// import that does not resolve. Rolldown would otherwise keep it in `dist` as a
+// bare import that nothing in package.json declares.
 const onwarn = (warning, warn) => {
   if (warning.code === "MODULE_LEVEL_DIRECTIVE") {
     return;
+  }
+  if (warning.code === "UNRESOLVED_IMPORT") {
+    throw new Error(warning.message);
   }
   warn(warning);
 };
