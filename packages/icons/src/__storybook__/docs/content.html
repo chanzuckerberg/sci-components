@@ -335,7 +335,8 @@ export function SaveHint() {
   Outside Next.js, importing an icon from its own module has the same effect:
   <code>import { BellIcon } from "@phosphor-icons/react/dist/csr/Bell"</code>.
   <code>@czi-sds/icons</code>
-  is small enough that it needs neither.
+  imports Phosphor's <code>IconBase</code> from the main entry, so it brings in
+  the barrel as well.
 </p>
 <h2>In this section</h2>
 <p>The rest of the icon documentation is split across two pages.</p>

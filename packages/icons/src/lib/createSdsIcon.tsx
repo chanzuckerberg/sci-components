@@ -1,29 +1,19 @@
-import type { Icon, IconWeight } from "@phosphor-icons/react";
 /*
- * `IconBase` is imported from its own module rather than from the package root
- * for two reasons. The root is a barrel of ~1,500 icons, and pulling it in here
- * would put all of them in the module graph of every consumer that imports one
- * SDS icon. And the entry Phosphor documents for this, `@phosphor-icons/react/lib`,
- * is broken in the published package: its `exports` map points at
- * `dist/lib/index.es.js`, which is not shipped. Only the `.d.ts` is, so
- * TypeScript accepts the import and the failure surfaces at bundle time.
+ * `IconBase` comes from the package root, the one entry that exports it by name
+ * in both Phosphor's ES module and CommonJS builds. The deep `dist/lib/IconBase`
+ * path does not: under `import` it resolves to a module whose only export is a
+ * default, and under `require` to the CommonJS build, where `IconBase` is named.
+ * No single import suits both, and bundlers that check imports against exports
+ * at compile time, as Turbopack does, fail the build on the mismatch. The entry
+ * Phosphor documents, `@phosphor-icons/react/lib`, points at a file it does not
+ * ship.
  *
- * `iconBaseIsResolvable` in `__tests__/createSdsIcon.test.tsx` fails loudly if
- * this path ever moves.
+ * The root is a barrel of ~1,500 icons. Phosphor declares `"sideEffects": false`,
+ * so production builds drop the ones that go unused, but a development build
+ * may load all of them.
  */
-import * as iconBaseModule from "@phosphor-icons/react/dist/lib/IconBase";
+import { IconBase, type Icon, type IconWeight } from "@phosphor-icons/react";
 import { forwardRef, type ReactElement } from "react";
-
-/*
- * Under `require`, Phosphor's `exports` map resolves that path to its whole
- * CommonJS bundle instead, where `IconBase` is a named export and there is no
- * default. Reading it through a second binding keeps bundlers from warning that
- * the ES module has no such export.
- */
-const commonJsShape = iconBaseModule as unknown as {
-  IconBase?: typeof iconBaseModule.default;
-};
-const IconBase = commonJsShape.IconBase ?? iconBaseModule.default;
 
 const WEIGHTS: IconWeight[] = [
   "thin",

@@ -57,9 +57,10 @@ jobs:
       - name: Install dependencies
         run: yarn
 
-      # Step 4: Build components package (required for data-viz package dependency)
+      # Step 4: Build components package (required for data-viz package dependency).
+      # Icons builds first, since components bundles it from its dist.
       - name: Build components package
-        run: yarn lerna run build --scope=@czi-sds/components
+        run: yarn lerna run build --scope=@czi-sds/icons && yarn lerna run build --scope=@czi-sds/components
 
       # Step 5: Run tests
       - name: Test
