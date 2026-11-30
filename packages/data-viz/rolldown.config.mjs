@@ -22,10 +22,15 @@ const external = (id) => {
 // Rolldown transpiles TypeScript/JSX natively via Oxc.
 const transform = { target: "es2015" };
 
-// Suppress "use client" directive warnings from MUI.
+// Suppress "use client" directive warnings from MUI, and fail the build on an
+// import that does not resolve. Rolldown would otherwise keep it in `dist` as a
+// bare import that nothing in package.json declares.
 const onwarn = (warning, warn) => {
   if (warning.code === "MODULE_LEVEL_DIRECTIVE") {
     return;
+  }
+  if (warning.code === "UNRESOLVED_IMPORT") {
+    throw new Error(warning.message);
   }
   warn(warning);
 };
