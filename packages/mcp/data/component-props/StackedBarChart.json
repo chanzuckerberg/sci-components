@@ -33,7 +33,7 @@
       },
       "maxItems": {
         "defaultValue": "all items",
-        "description": "Cumulative mode only. How many items are drawn as their own segment. The\nrest fold into the Remaining segment, whose legend item opens a menu\nlisting them.",
+        "description": "Cumulative mode only. How many items are drawn as their own segment. The\nrest fold into the Remaining segment, and clicking it or its legend item\nopens the legend's menu listing them.",
         "isRequired": false,
         "type": "number"
       },
