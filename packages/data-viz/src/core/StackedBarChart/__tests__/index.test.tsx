@@ -28,6 +28,14 @@ function getMenuPosition() {
   return { top: paper?.style.top, left: paper?.style.left };
 }
 
+/** In cumulative mode, the last segment of the bar is the Remaining segment */
+function getRemainingSegment() {
+  const segments = document.querySelectorAll(
+    `[data-testid="${STACKED_BAR_CHART_TEST_ID}"] > div > div:first-child > div`
+  );
+  return segments[segments.length - 1];
+}
+
 const sampleData = [
   {
     name: "Category A",
@@ -880,6 +888,69 @@ describe("<StackedBarChart />", () => {
       expect(screen.getByText("Delta")).toBeInTheDocument();
       expect(document.body.style.overflow).toBe("");
       expect(document.body.style.paddingRight).toBe("");
+    });
+
+    it("opens the remaining entry's menu from the remaining segment", () => {
+      const handleSelectionChange = vi.fn();
+
+      render(
+        <StackedBarChart
+          data={manyItems}
+          maxItems={3}
+          mode="cumulative"
+          remainingLabel="Other"
+          selectedIndices={[]}
+          onSelectionChange={handleSelectionChange}
+          data-testid={STACKED_BAR_CHART_TEST_ID}
+        />
+      );
+
+      fireEvent.click(getRemainingSegment());
+
+      // The open menu hides the rest of the page from assistive technology
+      expect(
+        screen.getByRole(BUTTON_ROLE, { name: /Other/, hidden: true })
+      ).toHaveAttribute("aria-expanded", "true");
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Epsilon/ }));
+
+      expect(handleSelectionChange).toHaveBeenCalledWith([4], [manyItems[4]]);
+    });
+
+    it("keeps the menu closed when the hidden items go away and come back", () => {
+      const renderChart = (data: typeof manyItems) => (
+        <StackedBarChart
+          data={data}
+          maxItems={3}
+          mode="cumulative"
+          data-testid={STACKED_BAR_CHART_TEST_ID}
+        />
+      );
+      const { rerender } = render(renderChart(manyItems));
+
+      fireEvent.click(getRemainingSegment());
+      rerender(renderChart(manyItems.slice(0, 3)));
+      rerender(renderChart(manyItems));
+
+      expect(screen.queryByText("Delta")).not.toBeInTheDocument();
+    });
+
+    it("leaves the remaining segment inert while the legend is hidden", () => {
+      const renderChart = (showLegend: boolean) => (
+        <StackedBarChart
+          data={manyItems}
+          maxItems={3}
+          mode="cumulative"
+          showLegend={showLegend}
+          data-testid={STACKED_BAR_CHART_TEST_ID}
+        />
+      );
+      const { rerender } = render(renderChart(false));
+
+      fireEvent.click(getRemainingSegment());
+      rerender(renderChart(true));
+
+      expect(screen.queryByText("Delta")).not.toBeInTheDocument();
     });
 
     it("renders every item individually when maxItems is not exceeded", () => {

@@ -23,6 +23,8 @@ const Legend = (props: LegendProps): JSX.Element => {
     onSelectionChange,
     hoveredIndex: externalHoveredIndex,
     lastItemMenuItems = [],
+    lastItemMenuOpen,
+    onLastItemMenuOpenChange,
     ...rest
   } = props;
 
@@ -31,7 +33,7 @@ const Legend = (props: LegendProps): JSX.Element => {
   const [internalHoveredIndex, setInternalHoveredIndex] = useState<
     number | null
   >(null);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [internalIsMenuOpen, setInternalIsMenuOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLDivElement>(null);
 
   // Popover calls this each time it positions the menu, so it always measures
@@ -41,6 +43,8 @@ const Legend = (props: LegendProps): JSX.Element => {
 
   // Use external hoveredIndex if provided, otherwise use internal state
   const hoveredIndex = externalHoveredIndex ?? internalHoveredIndex;
+  // Same for the menu, which lastItemMenuOpen opens from outside the legend
+  const isMenuOpen = lastItemMenuOpen ?? internalIsMenuOpen;
 
   // When menu items are given, the final item opens the menu. Menu item
   // indices continue after `items`.
@@ -56,9 +60,14 @@ const Legend = (props: LegendProps): JSX.Element => {
 
   // Close the menu when its items go away, or it would reopen on its own when
   // they come back
-  if (isMenuOpen && !hasOverflowMenu) {
-    setIsMenuOpen(false);
+  if (internalIsMenuOpen && !hasOverflowMenu) {
+    setInternalIsMenuOpen(false);
   }
+
+  const setIsMenuOpen = (open: boolean) => {
+    setInternalIsMenuOpen(open);
+    onLastItemMenuOpenChange?.(open);
+  };
 
   const handleMouseEnter = (item: LegendItemData, index: number) => {
     if (item.disabled) return;

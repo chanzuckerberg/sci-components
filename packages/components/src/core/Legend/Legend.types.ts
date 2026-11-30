@@ -81,4 +81,17 @@ export interface LegendProps extends HTMLAttributes<HTMLDivElement> {
    * open, and the menu stays with the last item as the window scrolls.
    */
   lastItemMenuItems?: LegendItemData[];
+  /**
+   * Opens the last item's menu from outside the legend, such as from the chart
+   * segment the last item stands for. Once set, it decides whether the menu is
+   * open: keep it in step with `onLastItemMenuOpenChange`, and set it to false
+   * when `lastItemMenuItems` empties, so the menu does not reopen when they
+   * return.
+   */
+  lastItemMenuOpen?: boolean;
+  /**
+   * Called with `true` when the last item is clicked to open its menu, and with
+   * `false` when the menu is dismissed.
+   */
+  onLastItemMenuOpenChange?: (open: boolean) => void;
 }

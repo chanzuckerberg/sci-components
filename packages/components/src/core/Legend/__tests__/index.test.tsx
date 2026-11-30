@@ -10,6 +10,7 @@ const LEGEND_TEST_ID = "legend";
 const ARIA_PRESSED_TRUE = "true";
 const ARIA_PRESSED_FALSE = "false";
 const ARIA_PRESSED = "aria-pressed";
+const ARIA_EXPANDED = "aria-expanded";
 const BUTTON_ROLE = "button";
 
 const sampleItems = [
@@ -404,6 +405,46 @@ describe("<Legend />", () => {
       expect(document.body.style.paddingRight).toBe("");
     });
 
+    it("opens the menu from outside the legend through lastItemMenuOpen", () => {
+      render(
+        <Legend
+          items={itemsWithOther}
+          lastItemMenuItems={menuItems}
+          lastItemMenuOpen
+        />
+      );
+
+      expect(screen.getByText("Hidden 1")).toBeInTheDocument();
+      // The open menu hides the rest of the page from assistive technology
+      expect(
+        screen.getByRole(BUTTON_ROLE, { name: /Other/, hidden: true })
+      ).toHaveAttribute(ARIA_EXPANDED, "true");
+    });
+
+    it("leaves opening and closing to the parent while lastItemMenuOpen is set", () => {
+      const handleOpenChange = vi.fn();
+      const renderLegend = (open: boolean) => (
+        <Legend
+          items={itemsWithOther}
+          lastItemMenuItems={menuItems}
+          lastItemMenuOpen={open}
+          onLastItemMenuOpenChange={handleOpenChange}
+        />
+      );
+      const { rerender } = render(renderLegend(false));
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Other/ }));
+
+      expect(handleOpenChange).toHaveBeenLastCalledWith(true);
+      expect(screen.queryByText("Hidden 1")).not.toBeInTheDocument();
+
+      rerender(renderLegend(true));
+      fireEvent.keyDown(screen.getByText("Hidden 1"), { key: "Escape" });
+
+      expect(handleOpenChange).toHaveBeenLastCalledWith(false);
+      expect(screen.getByText("Hidden 1")).toBeInTheDocument();
+    });
+
     describe("when the data changes while it is open", () => {
       /**
        * jsdom measures every element as an empty box at 0,0. A browser does
@@ -455,7 +496,7 @@ describe("<Legend />", () => {
         // The open menu hides the rest of the page from assistive technology
         expect(
           screen.getByRole(BUTTON_ROLE, { name: /Other \(1\)/, hidden: true })
-        ).toHaveAttribute("aria-expanded", "true");
+        ).toHaveAttribute(ARIA_EXPANDED, "true");
         expect(getMenuPosition()).toEqual(openPosition);
       });
 
@@ -473,7 +514,7 @@ describe("<Legend />", () => {
         expect(screen.queryByText("Hidden 1")).not.toBeInTheDocument();
         expect(
           screen.getByRole(BUTTON_ROLE, { name: /Other/ })
-        ).toHaveAttribute("aria-expanded", "false");
+        ).toHaveAttribute(ARIA_EXPANDED, "false");
       });
     });
   });
