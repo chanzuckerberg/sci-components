@@ -1,1 +1,0 @@
-import{i as e,s as t}from"./preload-helper-BdFrVu1K.js";import{t as n}from"./jsx-runtime-f3rHp9ZU.js";import{t as r}from"./Button-CNsnPO40.js";import{t as i}from"./src-Dd6uQSsI.js";function a(){return(0,o.jsx)(`div`,{className:`app`,children:(0,o.jsx)(r,{children:`Label`})})}var o;e((()=>{i(),o=t(n())}))();export{a as default};

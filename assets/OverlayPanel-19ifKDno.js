@@ -1,0 +1,7 @@
+import{i as e,s as t}from"./preload-helper-BdFrVu1K.js";import{t as n}from"./react-9SMi-QmY.js";import{t as r}from"./jsx-runtime-f3rHp9ZU.js";import{L as i,Ut as a,f as o,io as s,ro as c}from"./iframe-CFCsljY7.js";import{dt as l,n as u}from"./index.es-Bn1abwob.js";import{t as d}from"./Button-D7nNiwek.js";import{t as f}from"./src-BLHxdq_t.js";import{t as p}from"./Panel-BbVtJLsb.js";function m(){let[e,t]=(0,h.useState)(!1),[n,r]=(0,h.useState)(null);return(0,g.jsx)(`div`,{className:`app`,children:(0,g.jsxs)(_,{ref:r,children:[(0,g.jsx)(d,{onClick:()=>t(!0),sdsStyle:`solid`,sdsType:`primary`,startIcon:(0,g.jsx)(l,{weight:`bold`}),children:`Show details`}),(0,g.jsx)(`p`,{children:`An overlay panel reads a piece of the page rather than changing it, so the content underneath stays where it is.`}),n&&(0,g.jsx)(p,{closeButtonOnClick:()=>t(!1),HeaderComponent:(0,g.jsx)(v,{children:`Sample details`}),isBackdropClickEnabled:!0,ModalProps:{container:n},onClose:()=>t(!1),open:e,position:`right`,sdsType:`overlay`,slotProps:{transition:{container:n}},children:`Collection date, tissue, and the rest of the record for whichever row the page has selected.`})]})})}var h,g,_,v;e((()=>{s(),f(),u(),h=t(n()),g=t(r()),_=c(`div`,{target:`em8mr8u1`})(o,` `,e=>`
+      color: ${a(e)?.base?.textPrimary};
+      height: 340px;
+      overflow: clip;
+      padding: 50px;
+      transform: translateZ(0);
+    `,`;`),v=c(`h3`,{target:`em8mr8u0`})(i,` margin:0;`)}))();export{m as default};
