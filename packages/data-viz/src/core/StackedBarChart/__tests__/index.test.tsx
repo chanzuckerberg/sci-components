@@ -2,6 +2,7 @@
 import { generateSnapshots } from "@chanzuckerberg/story-utils";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { useState } from "react";
 import * as stories from "../__storybook__/index.stories";
 import StackedBarChart from "../index";
 
@@ -9,6 +10,31 @@ const { Test } = composeStories(stories);
 
 const STACKED_BAR_CHART_TEST_ID = "stacked-bar-chart";
 const BUTTON_ROLE = "button";
+
+/**
+ * jsdom measures every element as an empty box at 0,0. A browser does that
+ * only for an element that is no longer in the document.
+ */
+function mockBrowserLayout() {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+    function getBoundingClientRect(this: HTMLElement) {
+      return this.isConnected ? new DOMRect(200, 100, 80, 20) : new DOMRect();
+    }
+  );
+}
+
+function getMenuPosition() {
+  const paper = document.querySelector<HTMLElement>(".MuiPopover-paper");
+  return { top: paper?.style.top, left: paper?.style.left };
+}
+
+/** In cumulative mode, the last segment of the bar is the Remaining segment */
+function getRemainingSegment() {
+  const segments = document.querySelectorAll(
+    `[data-testid="${STACKED_BAR_CHART_TEST_ID}"] > div > div:first-child > div`
+  );
+  return segments[segments.length - 1];
+}
 
 const sampleData = [
   {
@@ -739,6 +765,10 @@ describe("<StackedBarChart />", () => {
       { name: "Epsilon", value: 4 },
     ];
 
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
     it("ignores maxItems in proportional mode", () => {
       render(<StackedBarChart data={manyItems} maxItems={3} />);
 
@@ -809,6 +839,118 @@ describe("<StackedBarChart />", () => {
       fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Delta/ }));
 
       expect(handleSelectionChange).toHaveBeenCalledWith([], []);
+    });
+
+    it("keeps the remaining menu anchored when a selection changes the hidden count", () => {
+      mockBrowserLayout();
+      const maxItems = 3;
+
+      const RefetchingChart = () => {
+        const [data, setData] = useState(manyItems);
+        const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+
+        return (
+          <StackedBarChart
+            data={data}
+            mode="cumulative"
+            maxItems={maxItems}
+            remainingLabel={`Other (${data.length - maxItems})`}
+            selectedIndices={selectedIndices}
+            onSelectionChange={(indices) => {
+              setSelectedIndices(indices);
+              setData(manyItems.slice(0, 4));
+            }}
+          />
+        );
+      };
+
+      render(<RefetchingChart />);
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Other \(2\)/ }));
+      const openPosition = getMenuPosition();
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Delta/ }));
+
+      // The open menu hides the rest of the page from assistive technology
+      expect(
+        screen.getByRole(BUTTON_ROLE, { name: /Other \(1\)/, hidden: true })
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(getMenuPosition()).toEqual(openPosition);
+    });
+
+    it("does not lock page scroll while the remaining menu is open", () => {
+      render(
+        <StackedBarChart data={manyItems} mode="cumulative" maxItems={3} />
+      );
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Remaining/ }));
+
+      expect(screen.getByText("Delta")).toBeInTheDocument();
+      expect(document.body.style.overflow).toBe("");
+      expect(document.body.style.paddingRight).toBe("");
+    });
+
+    it("opens the remaining entry's menu from the remaining segment", () => {
+      const handleSelectionChange = vi.fn();
+
+      render(
+        <StackedBarChart
+          data={manyItems}
+          maxItems={3}
+          mode="cumulative"
+          remainingLabel="Other"
+          selectedIndices={[]}
+          onSelectionChange={handleSelectionChange}
+          data-testid={STACKED_BAR_CHART_TEST_ID}
+        />
+      );
+
+      fireEvent.click(getRemainingSegment());
+
+      // The open menu hides the rest of the page from assistive technology
+      expect(
+        screen.getByRole(BUTTON_ROLE, { name: /Other/, hidden: true })
+      ).toHaveAttribute("aria-expanded", "true");
+
+      fireEvent.click(screen.getByRole(BUTTON_ROLE, { name: /Epsilon/ }));
+
+      expect(handleSelectionChange).toHaveBeenCalledWith([4], [manyItems[4]]);
+    });
+
+    it("keeps the menu closed when the hidden items go away and come back", () => {
+      const renderChart = (data: typeof manyItems) => (
+        <StackedBarChart
+          data={data}
+          maxItems={3}
+          mode="cumulative"
+          data-testid={STACKED_BAR_CHART_TEST_ID}
+        />
+      );
+      const { rerender } = render(renderChart(manyItems));
+
+      fireEvent.click(getRemainingSegment());
+      rerender(renderChart(manyItems.slice(0, 3)));
+      rerender(renderChart(manyItems));
+
+      expect(screen.queryByText("Delta")).not.toBeInTheDocument();
+    });
+
+    it("leaves the remaining segment inert while the legend is hidden", () => {
+      const renderChart = (showLegend: boolean) => (
+        <StackedBarChart
+          data={manyItems}
+          maxItems={3}
+          mode="cumulative"
+          showLegend={showLegend}
+          data-testid={STACKED_BAR_CHART_TEST_ID}
+        />
+      );
+      const { rerender } = render(renderChart(false));
+
+      fireEvent.click(getRemainingSegment());
+      rerender(renderChart(true));
+
+      expect(screen.queryByText("Delta")).not.toBeInTheDocument();
     });
 
     it("renders every item individually when maxItems is not exceeded", () => {

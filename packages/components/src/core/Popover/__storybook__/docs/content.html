@@ -177,7 +177,9 @@
       The position is worked out when the popover opens and again on window
       resize; it does not follow its anchor. Page scroll is locked while it is
       open, so this is usually enough, but an anchor inside a box that scrolls
-      on its own can be scrolled away from its popover.
+      on its own can be scrolled away from its popover. With
+      <code>disableScrollLock</code> the page can scroll, and the popover is
+      placed again each time the window scrolls.
     </p>
   </li>
   <li>
@@ -409,8 +411,9 @@
     </td>
     <td>
       <p>
-        Lets the page scroll while the popover is open. The popover stays where
-        it was placed, so the anchor scrolls out from under it.
+        Lets the page scroll while the popover is open. The popover follows its
+        anchor as the window scrolls, but not when a box around the anchor
+        scrolls on its own.
       </p>
     </td>
   </tr>

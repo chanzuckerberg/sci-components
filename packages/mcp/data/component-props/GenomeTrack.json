@@ -3,7 +3,7 @@
     "props": {
       "blockRowHeight": {
         "defaultValue": 16,
-        "description": "Height of one block row, in px: a segment row, or one lane of the\nannotations row. The minimap and sequence rows size themselves from\n`density`, and the features rows have a prop of their own.\n\nNote this is a lane rather than the whole annotations row, which is as tall\nas the lanes its annotations packed into — see `maxAnnotationLanes`.\n\nDeliberately slim. A block row carries an interval and, when it fits, a\nname; it is not a plot and gains nothing from height, where the features\nrows below it are measurements whose shape needs room. Raise it if the\non-block gene names need to be larger — the label font is 10–11 px, so\nbelow about 14 they stop fitting and blocks draw unlabelled.",
+        "description": "Height in px of a segment row or of one annotation lane.",
         "isRequired": false,
         "type": "number"
       },
@@ -15,49 +15,49 @@
       },
       "density": {
         "defaultValue": "comfortable",
-        "description": "Comfortable is the standalone view; compact is the in-card variant used by\na comparison row, which tightens every row and drops the labels and\ncaptions.",
+        "description": "Compact tightens every row and drops the labels and captions.",
         "isRequired": false,
         "type": "\"compact\" | \"comfortable\""
       },
       "disableNavigation": {
         "defaultValue": false,
-        "description": "Disable wheel-zoom and drag-pan. The track still reports selection, and the\nkeyboard controls still work — this only turns off pointer navigation, for\na card that should not capture scroll.",
+        "description": "Disable wheel-zoom and drag-pan. Selection and keyboard still work.",
         "isRequired": false,
         "type": "boolean"
       },
       "featureRowHeight": {
         "defaultValue": 24,
-        "description": "Height of one feature's bars in the features row, in px, not counting the\nspace above them that the feature's name occupies.",
+        "description": "Height in px of one feature's bars, not counting its name above them.",
         "isRequired": false,
         "type": "number"
       },
       "maxAnnotationLanes": {
         "defaultValue": 4,
-        "description": "Cap on how many lanes the annotations row may use, one block deep each.\n\nAnnotations overlap — divergent gene pairs, overlapping ORFs, a tRNA inside\na CDS — so the row packs them into lanes instead of drawing them on top of\none another. It uses as many as the window needs and no more, so a window\nwithout overlaps is a single row exactly as before; this is the ceiling,\nfor the same reason `maxFeatureRows` has one. Overlap depth is bounded by\nbiology rather than by the request, though, so the default is generous\nenough that a real gene-level payload does not reach it.\n\nBlocks that do not fit are left undrawn rather than stacked into the last\nlane, and stay listed in the accessible table. Reaching this cap is worth\nknowing about: it means the plot is not showing everything.",
+        "description": "Maximum number of annotation lanes. Blocks that do not fit are not drawn\nbut stay in the accessible table.",
         "isRequired": false,
         "type": "number"
       },
       "maxFeatureRows": {
         "defaultValue": 8,
-        "description": "How many traces the features row draws, `pinned` first and then `features`\nin the payload's own rank order.\n\nA cap rather than \"all of them\" because the row's height is unbounded in\nthe data: the segment-features endpoint will return up to 128 features for\na segment, which at this row height is three thousand pixels of track. The\ncaller that fetched them chose how many to ask for; this is how it says how\nmany to show.",
+        "description": "How many traces the features row draws, `pinned` first, then `features`.",
         "isRequired": false,
         "type": "number"
       },
       "navigationMargin": {
         "defaultValue": 1,
-        "description": "How far outside the loaded window pan and zoom may go, as a multiple of\nthat window's span. Zero pins the viewport to the payload.\n\nThis is the ceiling on how far the viewport may outrun its data, and it\nexists because the alternative is unusable. Allowing navigation across the\nwhole chromosome sounds generous, but with no shell refilling the window\nbehind it the loaded slice compresses into a few pixels of an otherwise\nempty plot — a 20 kb view of a 289 bp payload puts every row in a 25 px\ncolumn. The margin bounds that: the data always occupies at least\n`1 / (1 + 2 × margin)` of the plot width.\n\nIt is a soft limit rather than a wall, because each re-fetch widens the\nloaded window and so widens this in turn. The user zooms out in steps that\nare each backed by real data, which is how a genome browser is meant to\nbehave — navigation is a fetch, not a pan across megabases of nothing.\n\nOnly applies when the payload carries an `overview`; without a chromosome\nlength there is nothing to navigate into and the window is the hard limit.",
+        "description": "How far past the loaded window pan and zoom may go, as a multiple of its\nspan. Applies only when the payload has an `overview`.",
         "isRequired": false,
         "type": "number"
       },
       "ranking": {
         "defaultValue": "zscore",
-        "description": "How the features are ranked, shown in the features section's dropdown.\n\nControlled, with no internal fallback, because it is a *fetch* parameter\nrather than a view option: `rank_by` changes which features the tool\nreturns and in what order, so a change is a request for different data. Held\nlocally the label would change and the rows would not, which reads as a\nbroken control.\n\nThe dropdown is drawn only when `onRankingChange` is supplied — a control\nnobody is listening to does nothing when used.",
+        "description": "How the features are ranked. The dropdown shows only when\n`onRankingChange` is supplied.",
         "isRequired": false,
         "type": "\"peak\" | \"zscore\""
       },
       "showRowLabels": {
         "defaultValue": true,
-        "description": "Draw each section's name on a line above its rows.\n\nAbove the row rather than in a left-hand gutter, so a name has the plot's\nfull width instead of a fixed column that the axis could use and that\ntruncates the longer names anyway. The trade is vertical: each section\ncosts a line.\n\nFalse for the compact variant, where a comparison card has room for\nneither the line nor the names.",
+        "description": "Draw each section's name on a line above its rows.",
         "isRequired": false,
         "type": "boolean"
       },
@@ -69,7 +69,7 @@
       },
       "refreshing": {
         "defaultValue": false,
-        "description": "A fetch is in flight for data the track is already showing something for.\n\nDistinct from `loading`, and the distinction is the whole point: `loading`\nreplaces the plot with a skeleton, which is right for a first load and\nwrong for every subsequent one. A shell that re-fetches a finer stride on\nzoom would otherwise blank the plot on every wheel notch. This keeps the\nlast good data drawn and marks the track as busy, so the picture degrades\nto \"slightly stale\" rather than to \"gone\".\n\nThe header keeps reporting the resolution of the data actually on screen\nwhile this is set. Showing the pending stride would be a claim about\nprecision the plot does not yet have.",
+        "description": "A fetch is in flight while the current data is still shown.",
         "isRequired": false,
         "type": "boolean"
       },
@@ -81,17 +81,17 @@
           "segments",
           "features"
         ],
-        "description": "Rows to draw, top to bottom. An ordered array rather than a set of boolean\nprops, which is how the design's several frames come out of one component.",
+        "description": "Rows to draw, top to bottom.",
         "isRequired": false,
         "type": "TrackKind[]"
       },
       "viewport": {
-        "description": "Visible range. Controlled when supplied — pan and zoom then report through\n`onViewportChange` and change nothing until the prop comes back. Omit for\nuncontrolled, where the component owns the range and starts at the\npayload's full window.\n\nThe viewport may extend past the payload's window, by up to\n`navigationMargin`. That is deliberate: a shell that re-fetches a narrower\nwindow at a finer stride needs the user to be able to zoom back out, and\nclamping to the payload would make each zoom-in permanent. The rows tint\nthe coordinates they have no data for rather than drawing them empty.\n\nSupplied as a prop it is not clamped at all — controlled means the caller\nowns it. Only pan and zoom originating inside the component are bounded.",
+        "description": "Visible range. When supplied, pan and zoom only report through\n`onViewportChange`; omit it to start at the payload's full window.",
         "isRequired": false,
         "type": "GenomeViewport"
       },
       "onViewportChange": {
-        "description": "Called on pan and zoom. A shell typically re-fetches from this.",
+        "description": "Called on pan and zoom.",
         "isRequired": false,
         "type": "(viewport: GenomeViewport) => void"
       },
@@ -107,7 +107,7 @@
         "type": "(selection: GenomeSelection | null) => void"
       },
       "onRankingChange": {
-        "description": "Called when the user picks a ranking. A shell re-fetches from this.",
+        "description": "Called when the user picks a ranking.",
         "isRequired": false,
         "type": "(ranking: ActivationRanking) => void"
       },
