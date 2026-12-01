@@ -83,8 +83,7 @@ exports[`<StackedBarChart /> > CumulativeWithRemainingMenu story renders snapsho
           tabindex="0"
         />
         <div
-          class="css-107bgoz-BarSegment eja2e931"
-          disabled=""
+          class="css-1ovyu2g-BarSegment eja2e931"
           height="8"
           opacity="1"
         />

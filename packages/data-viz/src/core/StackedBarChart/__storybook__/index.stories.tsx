@@ -75,7 +75,7 @@ export default {
         type: "number",
       },
       description:
-        "Maximum number of items shown as their own segment (used only in 'cumulative' mode). The rest fold into the remaining segment, whose legend entry opens a menu listing them",
+        "Maximum number of items shown as their own segment (used only in 'cumulative' mode). The rest fold into the remaining segment, and clicking it or its legend entry opens the legend's menu listing them",
     },
     mode: {
       control: {

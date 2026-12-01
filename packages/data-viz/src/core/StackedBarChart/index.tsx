@@ -394,6 +394,7 @@ const StackedBarChart = (props: StackedBarChartProps): JSX.Element => {
   );
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [isRemainingMenuOpen, setIsRemainingMenuOpen] = useState(false);
   const [animatedItems, setAnimatedItems] = useState<AnimatedItem[]>([]);
   const [autoColorMap, setAutoColorMap] = useState<Map<string, string>>(
     new Map()
@@ -520,6 +521,18 @@ const StackedBarChart = (props: StackedBarChartProps): JSX.Element => {
   // entry, so it takes the index after `data`.
   const hasOverflow = hasRemaining && hiddenItems.length > 0;
   const overflowIndex = data.length;
+
+  // The remaining segment opens the legend's menu of hidden items, so it can
+  // only do that while the legend is shown
+  const remainingOpensMenu = hasOverflow && showLegend;
+
+  // Close the menu when it can no longer open, or it would reopen on its own
+  // once it can again
+  useEffect(() => {
+    if (!remainingOpensMenu) {
+      setIsRemainingMenuOpen(false);
+    }
+  }, [remainingOpensMenu]);
 
   // Hidden items only appear in overflow menu
   const hiddenColors = useMemo(
@@ -869,7 +882,12 @@ const StackedBarChart = (props: StackedBarChartProps): JSX.Element => {
                   )
                 : 1
             }
-            disabled={true}
+            disabled={!remainingOpensMenu}
+            onMouseEnter={() =>
+              remainingOpensMenu && setHoveredIndex(overflowIndex)
+            }
+            onMouseLeave={() => setHoveredIndex(null)}
+            onClick={() => remainingOpensMenu && setIsRemainingMenuOpen(true)}
           />
         )}
       </BarContainer>
@@ -878,6 +896,8 @@ const StackedBarChart = (props: StackedBarChartProps): JSX.Element => {
         <Legend
           items={legendItems}
           lastItemMenuItems={remainingMenuItems}
+          lastItemMenuOpen={isRemainingMenuOpen}
+          onLastItemMenuOpenChange={setIsRemainingMenuOpen}
           showValues={showLegendValues}
           onItemMouseEnter={handleLegendItemHover}
           onItemMouseLeave={handleLegendItemLeave}

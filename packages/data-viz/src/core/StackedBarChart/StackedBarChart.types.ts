@@ -152,8 +152,8 @@ export interface StackedBarChartProps extends HTMLAttributes<HTMLDivElement> {
   maxAmount?: number;
   /**
    * Cumulative mode only. How many items are drawn as their own segment. The
-   * rest fold into the Remaining segment, whose legend item opens a menu
-   * listing them.
+   * rest fold into the Remaining segment, and clicking it or its legend item
+   * opens the legend's menu listing them.
    */
   maxItems?: number;
   /**
