@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.3.1](https://github.com/chanzuckerberg/sci-components/compare/@czi-sds/icons@0.3.0...@czi-sds/icons@0.3.1) (2026-12-01)
+
+### Bug Fixes
+
+- **icons:** make @czi-sds/icons and @czi-sds/components build under Turbopack ([#1240](https://github.com/chanzuckerberg/sci-components/issues/1240)) ([bdc4c11](https://github.com/chanzuckerberg/sci-components/commit/bdc4c111c1508b091e7c04b77bd4844f4553c2c9)), closes [#1219](https://github.com/chanzuckerberg/sci-components/issues/1219)
+
 # [0.3.0](https://github.com/chanzuckerberg/sci-components/compare/@czi-sds/icons@0.2.0...@czi-sds/icons@0.3.0) (2026-11-30)
 
 ### Features

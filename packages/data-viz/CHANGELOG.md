@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.2.1](https://github.com/chanzuckerberg/sci-components/compare/@czi-sds/data-viz@3.2.0...@czi-sds/data-viz@3.2.1) (2026-12-01)
+
+### Bug Fixes
+
+- **icons:** make @czi-sds/icons and @czi-sds/components build under Turbopack ([#1240](https://github.com/chanzuckerberg/sci-components/issues/1240)) ([bdc4c11](https://github.com/chanzuckerberg/sci-components/commit/bdc4c111c1508b091e7c04b77bd4844f4553c2c9)), closes [#1219](https://github.com/chanzuckerberg/sci-components/issues/1219)
+- **Legend:** open the overflow menu from StackedBarChart, fix anchoring and scroll lock ([#1239](https://github.com/chanzuckerberg/sci-components/issues/1239)) ([9c2a2bf](https://github.com/chanzuckerberg/sci-components/commit/9c2a2bf237992812e94a9a96dab69ef952f33af5))
+
 # [3.2.0](https://github.com/chanzuckerberg/sci-components/compare/@czi-sds/data-viz@3.1.0...@czi-sds/data-viz@3.2.0) (2026-11-30)
 
 ### Features
